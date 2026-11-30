@@ -4,7 +4,6 @@
 
 minecraft:
   env:
-    authKey: ""
     # Must accept the Minecraft EULA and Microsoft Privacy Policy"
     # Links:"
     #   https://www.minecraft.net/en-us/terms"
@@ -17,6 +16,11 @@ minecraft:
     SERVER_NAME: test_server
     GAMEMODE: creative
     LEVEL_NAME: test_server
+  secret:
+    create: true
+    authKey: ""
+    customSecretName: ""
+    customSecretAuthKey: authKey
 
 image:
   repository: ghcr.io/jsandas/minecraft-bedrock
