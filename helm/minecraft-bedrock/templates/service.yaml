@@ -7,6 +7,7 @@ metadata:
 spec:
   type: {{ .Values.service.type }}
   {{- if eq .Values.service.type "LoadBalancer" }}
+  externalTrafficPolicy: Local
   loadBalancerIP: {{ default "" .Values.service.loadBalancerIP }}
   loadBalancerClass: {{ default "" .Values.service.loadBalancerClass }}
   {{- end }}
@@ -25,6 +26,10 @@ spec:
       {{- if eq .Values.service.type "NodePort" }}
       nodePort: {{ default "" .Values.service.nodePortTcp | default .Values.service.nodePort }}
       {{- end }}
+    - port: 7551
+      targetPort: netherrack-udp
+      protocol: UDP
+      name: netherrack-udp
     - port: 8080
       targetPort: web-ui
       protocol: TCP
