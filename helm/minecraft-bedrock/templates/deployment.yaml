@@ -38,11 +38,18 @@ spec:
           {{- end }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          tty: true
-          stdin: true
           env:
             - name: AUTH_KEY
-              value: {{ .Values.minecraft.env.authKey | quote }}
+              valueFrom:
+                secretKeyRef:
+                {{- if .Values.minecraft.secret.existingSecret }}
+                  name: {{ .Values.minecraft.secret.existingSecret }}
+                {{- else if .Values.minecraft.secret.create }}
+                  name: {{ include "minecraft-bedrock.fullname" . }}-secret
+                {{- else }}
+                  {{- fail "A secret name must be specified via .Values.minecraft.secret.existingSecret when .Values.minecraft.secret.create is false." }}
+                {{- end }}
+                  key: {{ .Values.minecraft.secret.keyName | default "authKey" | quote }}
             - name: EULA_ACCEPT
               value: {{ .Values.minecraft.env.eulaAccept | quote }}
             - name: PORT
