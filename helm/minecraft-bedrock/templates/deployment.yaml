@@ -60,6 +60,9 @@ spec:
             - name: minecraft-tcp
               containerPort: {{ .Values.service.port }}
               protocol: TCP
+            - name: netherrack-udp
+              containerPort: 7551
+              protocol: UDP
             - name: web-ui
               containerPort: 8080
               protocol: TCP
