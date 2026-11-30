@@ -42,12 +42,15 @@ spec:
             - name: AUTH_KEY
               valueFrom:
                 secretKeyRef:
-                {{- if .Values.minecraft.secret.customSecretName }}
-                  name: {{ .Values.minecraft.secret.customSecretName }}
-                {{- else }}
+                {{- if .Values.minecraft.secret.existingSecret }}
+                  name: {{ .Values.minecraft.secret.existingSecret }}
+                {{- else if .Values.minecraft.secret.create }}
                   name: {{ include "minecraft-bedrock.fullname" . }}-secret
+                {{- else }}
+                  {{- fail "A secret name must be specified via .Values.minecraft.secret.existingSecret when .Values.minecraft.secret.create is
+                  false." }}
                 {{- end }}
-                key: {{ .Values.minecraft.secret.customSecretAuthKey | default "authKey" }}
+                  key: {{ .Values.minecraft.secret.keyName | quote }}
             - name: EULA_ACCEPT
               value: {{ .Values.minecraft.env.eulaAccept | quote }}
             - name: PORT
