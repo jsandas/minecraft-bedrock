@@ -1,6 +1,6 @@
 FROM debian:bookworm AS builder
 
-ENV WRAPPER_VERSION=0.9.2
+ENV WRAPPER_VERSION=0.9.3
 
 RUN apt-get update && apt-get install -y curl \
     && curl -fssL -O https://github.com/jsandas/minecraft-bedrock-wrapper/releases/download/v${WRAPPER_VERSION}/minecraft-bedrock-wrapper_${WRAPPER_VERSION}_linux_amd64.tar.gz
