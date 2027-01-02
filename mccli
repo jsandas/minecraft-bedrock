@@ -19,8 +19,29 @@ function check_versions() {
 
     if [[ "$_mc_ver" != "$_image_ver" || "$_mc_ver" != "$_chart_ver" ]]; then 
         echo " New version found: $_mc_ver"
-        sed -i 's/ARG MINECRAFT_VERSION=.*/ARG MINECRAFT_VERSION='"$_mc_ver"'/g' Dockerfile
-        sed -i 's/^appVersion:.*/appVersion: \"'"$_mc_ver"'\"/g' helm/minecraft-bedrock/Chart.yaml
+        _chart_file="helm/minecraft-bedrock/Chart.yaml"
+        _chart_version=$(awk '$1 == "version:" { print $2; exit }' "$_chart_file")
+        IFS='.' read -r _major _minor _patch <<< "$_chart_version"
+
+        if [[ ! "$_chart_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo " Invalid Helm chart version: $_chart_version"
+            exit 1
+        fi
+
+        _next_patch=$((10#$_patch + 1))
+        _next_chart_version="${_major}.${_minor}.${_next_patch}"
+
+        _dockerfile_tmp=$(mktemp)
+        _chart_tmp=$(mktemp)
+        sed 's/^ARG MINECRAFT_VERSION=.*/ARG MINECRAFT_VERSION='"$_mc_ver"'/' Dockerfile > "$_dockerfile_tmp"
+        sed \
+            -e 's/^version:.*/version: '"$_next_chart_version"'/' \
+            -e 's/^appVersion:.*/appVersion: \"'"$_mc_ver"'\"/' \
+            "$_chart_file" > "$_chart_tmp"
+
+        mv "$_dockerfile_tmp" Dockerfile
+        mv "$_chart_tmp" "$_chart_file"
+        echo " Helm chart version: $_chart_version -> $_next_chart_version"
     fi    
 }
 
